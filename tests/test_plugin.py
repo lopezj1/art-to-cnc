@@ -65,6 +65,8 @@ class PluginTest(unittest.TestCase):
         self.assertTrue(plugin["description"] and plugin["author"]["name"])
         # No fixed version: updates follow the commit.
         self.assertNotIn("version", plugin)
+        self.assertEqual(plugin["license"], "MIT")
+        self.assertTrue((REPO / "LICENSE").read_text(encoding="utf-8").startswith("MIT License"))
         for key in ("skills", "commands", "agents", "hooks", "mcpServers"):
             self.assertNotIn(key, plugin, "the plugin relies on the default layout")
 

@@ -76,3 +76,7 @@ for Carbide Create, and a `settings.txt` to rebuild it.
 - Try local changes with `claude --plugin-dir .`, or `/plugin marketplace add .` from the
   checkout.
 - Keep the skills machine-agnostic: the bit and the CAM are the user's, never one shop's.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
