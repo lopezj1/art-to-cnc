@@ -1,0 +1,11 @@
+{
+  "name": "art-to-cnc",
+  "description": "Turn artwork into CNC cut files with the VectorCraft MCP: an engraved, cut-out piece (edge-lit acrylic) or a stacked layered wooden sign, with every contour sized to your end mill and SVGs exported at 96 units per inch for Carbide Create or any importer that assumes 96 DPI.",
+  "author": {
+    "name": "lopezj1",
+    "url": "https://github.com/lopezj1"
+  },
+  "homepage": "https://github.com/lopezj1/art-to-cnc",
+  "repository": "https://github.com/lopezj1/art-to-cnc",
+  "keywords": ["cnc", "vectorcraft", "svg", "engraving", "layered-sign", "carbide-create"]
+}

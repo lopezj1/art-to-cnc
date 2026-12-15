@@ -1,0 +1,16 @@
+{
+  "name": "art-to-cnc",
+  "description": "The art-to-cnc Claude Code plugin, installed straight from its repo.",
+  "owner": {
+    "name": "lopezj1",
+    "url": "https://github.com/lopezj1"
+  },
+  "plugins": [
+    {
+      "name": "art-to-cnc",
+      "source": "./",
+      "description": "Artwork to CNC cut files in VectorCraft: engraved, cut-out acrylic pieces and stacked layered wooden signs, sized to the end mill. Any router; needs the VectorCraft MCP and Python 3.",
+      "category": "fabrication"
+    }
+  ]
+}
