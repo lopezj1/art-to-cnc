@@ -29,7 +29,8 @@ update follows the latest commit.
 ## Requirements
 
 - **VectorCraft** running, with its MCP server connected to Claude Code (tools named
-  `…vectorcraft__…`). Without it the skills say so and stop.
+  `…vectorcraft__…`). Without it the skills say so and stop. Setup is below in
+  [Connect VectorCraft](#connect-vectorcraft).
 - **Python 3** (standard library only) for the SVG scripts the skills run after export:
   - `scripts/svg_pt_to_cc.py`: VectorCraft writes coordinates in points (72 per inch); this
     rescales them to 96 per inch and writes the size in inches, so the import is true size.
@@ -38,6 +39,101 @@ update follows the latest commit.
 
   Both run on their own too: `python scripts/svg_pt_to_cc.py in.svg [out.svg]`,
   `python scripts/svg_engrave_optimize.py in.svg out.svg --join 0.01 --min 0.02 --upi 96`.
+
+## Connect VectorCraft
+
+[VectorCraft](https://github.com/storytold/vectorcraft) ships an MCP server: its command-line
+tool, `vectorcraft-cli mcp`, connects to the open VectorCraft window over a local port protected
+by a token file. Claude Code starts that tool and gets VectorCraft's tools; you watch the paths
+change in the window.
+
+### Windows
+
+Tested with VectorCraft 0.25.3 on Windows 11. Run these in PowerShell; no admin prompt is needed.
+
+**1. Install VectorCraft.** The app and its command-line tool go in
+`C:\Program Files\ArtCraft\VectorCraft\`.
+
+```powershell
+winget install --id ArtCraft.VectorCraft --exact
+& "C:\Program Files\ArtCraft\VectorCraft\vectorcraft-cli.exe" --version
+```
+
+**2. Create the control token**, a random password file only your account can read. VectorCraft
+refuses to start if anyone else (even Administrators) can read it, hence `icacls`.
+
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\VectorCraft" | Out-Null
+-join ((1..64) | % { '{0:x}' -f (Get-Random -Max 16) }) | Set-Content -NoNewline "$env:LOCALAPPDATA\VectorCraft\control-token"
+icacls "$env:LOCALAPPDATA\VectorCraft\control-token" /inheritance:r /grant:r "${env:USERNAME}:F"
+icacls "$env:LOCALAPPDATA\VectorCraft\control-token"   # should list only your account, (F)
+```
+
+**3. Turn on the control channel for every launch.** The taskbar shortcut can't be edited, so use
+user environment variables, then sign out of Windows and back in.
+
+```powershell
+setx VECTORCRAFT_CONTROL_PORT 7979
+setx VECTORCRAFT_CONTROL_TOKEN_FILE "%LOCALAPPDATA%\VectorCraft\control-token"
+```
+
+After signing back in, open VectorCraft and check the channel is listening on 7979:
+
+```powershell
+Select-String "control channel" "$env:APPDATA\VectorCraft\logs\vectorcraft.log" | Select-Object -Last 1
+```
+
+**4. Add the server to Claude Code**, for all your projects (`--scope user`). Keep
+`--transport stdio` between `--env` and the name, or the name is read as another variable.
+
+```powershell
+claude mcp add --scope user --env VECTORCRAFT_CONTROL_TOKEN_FILE="$env:LOCALAPPDATA\VectorCraft\control-token" --transport stdio vectorcraft -- "C:\Program Files\ArtCraft\VectorCraft\vectorcraft-cli.exe" mcp --connect 127.0.0.1:7979
+```
+
+With VectorCraft open, `claude mcp list` should show `vectorcraft` as connected, and `/mcp` inside
+a session lists its tools. The desktop app's Code tab runs Claude Code, so it should pick up the
+same user-scope server; check `/mcp` there too.
+
+**5. Optional: test the server without Claude** (VectorCraft must be open):
+
+```powershell
+$env:VECTORCRAFT_CONTROL_TOKEN_FILE = "$env:LOCALAPPDATA\VectorCraft\control-token"
+'{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}' |
+  & "C:\Program Files\ArtCraft\VectorCraft\vectorcraft-cli.exe" mcp --connect 127.0.0.1:7979
+```
+
+**Gotchas**
+
+- If VectorCraft won't open after step 2, the token file is readable by someone else. Rerun the
+  `icacls` line.
+- Open VectorCraft before starting Claude Code. If the server shows as failed, start a new session
+  once the window is open.
+- Claude Code and Claude Desktop's chat keep separate server lists. A server added to
+  `claude_desktop_config.json` (Desktop chat) doesn't reach the plugin's skills; use step 4.
+
+### Claude Desktop chat (without the plugin)
+
+To use VectorCraft in an ordinary Claude Desktop chat, add it under **Settings → Developer → Edit
+Config**, keeping any servers already there. Print the entry with:
+
+```powershell
+@{ mcpServers = @{ vectorcraft = @{
+    command = "C:\Program Files\ArtCraft\VectorCraft\vectorcraft-cli.exe"
+    args    = @("mcp", "--connect", "127.0.0.1:7979")
+    env     = @{ VECTORCRAFT_CONTROL_TOKEN_FILE = "$env:LOCALAPPDATA\VectorCraft\control-token" }
+} } } | ConvertTo-Json -Depth 5
+```
+
+Use the Edit Config button: the Microsoft Store version keeps several config copies and only one is
+read. Open VectorCraft first, fully quit Claude from the tray icon, reopen it, and check that
+`vectorcraft` is running under Settings → Developer. The skills in this plugin run in Claude Code,
+not in chat.
+
+### macOS and Linux
+
+Not written up yet. The same four pieces apply: install VectorCraft, create a token file only
+you can read (`chmod 600`), set `VECTORCRAFT_CONTROL_PORT` and `VECTORCRAFT_CONTROL_TOKEN_FILE`
+for the app, and run step 4's `claude mcp add` with your `vectorcraft-cli` path and token path.
 
 ## The skills
 
