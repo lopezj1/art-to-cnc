@@ -70,6 +70,11 @@ class PluginTest(unittest.TestCase):
         for key in ("skills", "commands", "agents", "hooks", "mcpServers"):
             self.assertNotIn(key, plugin, "the plugin relies on the default layout")
 
+    def test_icon(self):
+        svg = (REPO / ".claude-plugin" / "icon.svg").read_text(encoding="utf-8")
+        self.assertIn('viewBox="0 0 128 128"', svg)
+        self.assertNotIn("<script", svg)
+
     def test_marketplace(self):
         market = _json(REPO / ".claude-plugin" / "marketplace.json")
         plugin = _json(REPO / ".claude-plugin" / "plugin.json")

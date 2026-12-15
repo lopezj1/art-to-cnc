@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>art-to-cnc</title>
+  <!-- Board -->
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#1E293B"/>
+  <!-- The art: a sun over two layered hills, clipped to a rounded piece -->
+  <clipPath id="piece">
+    <rect x="30" y="30" width="68" height="68" rx="14"/>
+  </clipPath>
+  <g clip-path="url(#piece)">
+    <rect x="30" y="30" width="68" height="68" fill="#FDE9C8"/>
+    <circle cx="78" cy="52" r="10" fill="#F59E0B"/>
+    <path d="M24 84 C40 62 54 62 70 76 C80 85 90 80 104 70 L104 104 L24 104 Z" fill="#C2410C"/>
+    <path d="M24 92 C42 80 58 84 72 92 C84 98 94 94 104 88 L104 104 L24 104 Z" fill="#7C2D12"/>
+  </g>
+  <!-- The cut: a dashed toolpath offset around the piece -->
+  <rect x="20" y="20" width="88" height="88" rx="22" fill="none" stroke="#22D3EE"
+        stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>
+  <!-- The end mill riding on the path -->
+  <circle cx="108" cy="64" r="9" fill="#22D3EE"/>
+  <circle cx="108" cy="64" r="3.5" fill="#1E293B"/>
+</svg>
