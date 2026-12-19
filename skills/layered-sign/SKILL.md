@@ -18,6 +18,10 @@ on a base, smooths every edge to the bit and exports one cut file per layer. Art
   ragged edges. Say so up front and suggest a posterized or vector source.
 - The bit is the user's: the choices below are common flat end mills. For another size,
   R = its radius + 0.0125in. Check it fits a collet they have.
+- **Keep the whole sign in view.** The user may be watching the VectorCraft window, and its
+  zoom doesn't follow the art: after the scale in step 4 the canvas would show only a corner
+  of the outline. Run `command_run` `view.fitArtboard` at the points the steps name, and
+  after anything else that moves the art out of view.
 - CAM: the steps name Carbide Create, the reference CAM. Any CAM that imports unitless SVG at
   96 DPI works the same way.
 
@@ -50,7 +54,8 @@ State the settings back in one line.
 
 ## 3. Trace by color
 
-1. `open_file` the image (a bitmap opens as one Image object; an SVG with fills can skip to 4).
+1. `open_file` the image (a bitmap opens as one Image object; an SVG with fills can skip to 4),
+   then `view.fitArtboard`.
 2. `command_run` `imageTrace.make` with the settings nested inside `params` (settings beside
    `id` instead of inside `params` are ignored and the default preset traces): params {mode: "color", palette: "limited", colors: 10, paths: 60,
    corners: 30, noise: 25, method: "abutting", ignoreWhite: true, fills: true, strokes: false}.
@@ -76,6 +81,7 @@ State the settings back in one line.
   `D`, move it to the origin, and `artboard.setProps` the artboard to the outline's size.
   Scale and move in two separate calls: `transform` with both applies the move before the
   scale, so the art lands off the artboard. Check the outline's bounds after each.
+- Then `view.fitArtboard`, so the window shows the whole sign at its new size.
 
 ## 5. Build the layers
 
@@ -97,7 +103,7 @@ edge shows. The base (level 1) is the outline itself.
   band from inside one neighbouring piece to inside the other, `minusFront` it, then
   `object.compoundPath.release` and delete the parts that aren't the inlay. Render a zoomed
   artboard (`artboard.new` over the area, `render_preview` {artboard}) to place the cap; delete
-  that artboard afterwards.
+  that artboard afterwards, then `view.fitArtboard` on the sign's artboard again.
 
 ## 6. Make every contour reachable by the bit
 
@@ -145,6 +151,8 @@ shows up in the export).
   R, inlay clearance, the layer table (level, name, color, what it is) and the check results.
 
 ## 9. Hand-off
+
+Run `view.fitArtboard` once more, so the window ends on the finished sign.
 
 - A table of pieces: level, name, number of parts, board it's cut from.
 - Every piece: Contour, Outside, the chosen bit, tabs where they won't show; inlays and the
