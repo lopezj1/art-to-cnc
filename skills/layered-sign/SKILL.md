@@ -51,7 +51,8 @@ State the settings back in one line.
 ## 3. Trace by color
 
 1. `open_file` the image (a bitmap opens as one Image object; an SVG with fills can skip to 4).
-2. `imageTrace.make` with params {mode: "color", palette: "limited", colors: 10, paths: 60,
+2. `command_run` `imageTrace.make` with the settings nested inside `params` (settings beside
+   `id` instead of inside `params` are ignored and the default preset traces): params {mode: "color", palette: "limited", colors: 10, paths: 60,
    corners: 30, noise: 25, method: "abutting", ignoreWhite: true, fills: true, strokes: false}.
    `colors` is a ceiling: VectorCraft merges tones that look alike, and the reply's `colors`
    is how many it found. `render_preview` and compare with the source; if two tones the user
@@ -73,6 +74,8 @@ State the settings back in one line.
   the outline (smooth it in step 6 like any piece).
 - Scale everything (outline and tones) uniformly about the outline's center so the outline is
   `D`, move it to the origin, and `artboard.setProps` the artboard to the outline's size.
+  Scale and move in two separate calls: `transform` with both applies the move before the
+  scale, so the art lands off the artboard. Check the outline's bounds after each.
 
 ## 5. Build the layers
 
@@ -83,7 +86,10 @@ edge shows. The base (level 1) is the outline itself.
 - For each level: `edit.duplicate` its tones → `object.pathfinder.unite` → duplicate the
   outline → `object.pathfinder.intersect`. Chain with `command_batch` and `$N.ids`.
 - One VectorCraft layer per piece (`layer.new` {name, top: true} then
-  `object.arrange.sendToCurrentLayer`), named `L1 Base`, `L2 …`, bottom to top; keep the trace
+  `object.arrange.sendToCurrentLayer`). A new layer does not become the current layer, and
+  selecting an object switches the current layer to that object's layer, so run
+  `layer.setCurrent` {id: layer} after the selection and right before each
+  `sendToCurrentLayer`, then check with `inspect_document`. Name the layers `L1 Base`, `L2 …`, bottom to top; keep the trace
   on a hidden reference layer. Fill each piece with its tone so the preview reads as the sign.
 - **Inlay** (a tone that sits between pieces of level k at the same height): inlay = outline
   minus the level-k piece minus everything shallower that shouldn't fill. Where the inlay
@@ -119,7 +125,9 @@ Each check is "this pathfinder result is empty"; an empty result is the pass:
   piece. Pathfinder follows stacking order, so move both copies into one layer first
   (`object.arrange.sendToCurrentLayer`, `sendToBack`, `bringToFront`).
 
-Delete every test object afterwards.
+Delete every test object afterwards, and delete any scratch layer you made for the checks with
+`layer.delete` {id} (`edit.clear` removes the objects but leaves the empty layer, which then
+shows up in the export).
 
 ## 8. Export
 
