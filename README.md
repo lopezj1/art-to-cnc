@@ -26,6 +26,20 @@ In Claude Code (CLI, desktop or IDE):
 Update later with `/plugin marketplace update art-to-cnc`. The plugin sets no `version`, so an
 update follows the latest commit.
 
+### Claude Desktop: upload the plugin
+
+Where Claude Desktop offers **Upload a plugin** in place of the `/plugin` commands, upload a
+zip of the plugin instead. Build it from a checkout:
+
+```powershell
+git archive --format=zip -o art-to-cnc.zip HEAD .claude-plugin skills scripts LICENSE README.md
+```
+
+Then, in the Plugins page, choose **Upload a plugin**, drop `art-to-cnc.zip` on the box and click
+**Upload**. The zip has `.claude-plugin/plugin.json` at its root, which is what the upload
+expects. Don't upload a single `SKILL.md`: the skills need the plugin's `scripts/` folder.
+To update, build a new zip from the latest commit and upload it again.
+
 ## Requirements
 
 - **VectorCraft** running, with its MCP server connected to Claude Code (tools named
